@@ -58,6 +58,8 @@ textarea{width:100%;resize:vertical}
 /* Match week */
 .mw-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
 .mw-head select{font-family:var(--cond);font-size:18px;font-weight:600;max-width:100%}
+.ko-edit{display:inline-flex;gap:8px;align-items:center;font-family:var(--cond);font-weight:700;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.ko-edit input{font-family:var(--cond);font-size:18px;font-weight:600}
 .fx-chip{font-family:var(--cond);font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .fx-chip.ready{border-color:var(--ok);color:var(--ok)}
 .mw-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
@@ -141,6 +143,9 @@ table.fx tr.past td{opacity:.55}
 <section class="view" id="view-week">
   <div class="mw-head">
     <select id="fx-pick" aria-label="Choose the match"></select>
+    <label class="ko-edit" for="fx-ko">Kick-off <input type="time" id="fx-ko" step="900"></label>
+    <button class="link small" id="fx-ko-tbc" type="button">Set to TBC</button>
+    <span class="msg" id="fx-ko-msg"></span>
     <span class="fx-chip" id="fx-status">No team picked</span>
   </div>
   <div class="mw-grid">
@@ -413,8 +418,12 @@ function renderFxPick(){const sel=$("#fx-pick");const l=fxList();sel.textContent
   if(!l.length){sel.append(el("option",{value:"",text:"Fixtures loading"}));return}
   if(!S.fx||!S.fixtures[S.fx])S.fx=store.get("cmd-fx")&&S.fixtures[store.get("cmd-fx")]?store.get("cmd-fx"):pickDefaultFx();
   for(const f of l){const lab=fmtDate(f.date,{weekday:"short",day:"numeric",month:"short"})+"  ·  "+(f.home?"Home v ":"Away at ")+f.opponent+(f.round?"  (Rd "+f.round+")":"");sel.append(el("option",{value:f.id,text:lab}))}
-  sel.value=S.fx||"";}
-$("#fx-pick").addEventListener("change",e=>{S.fx=e.target.value;store.set("cmd-fx",S.fx);renderSheet();queueCards()});
+  sel.value=S.fx||"";renderKo();}
+function renderKo(){const f=S.fixtures[S.fx];const k=$("#fx-ko");if(document.activeElement!==k)k.value=(f&&f.ko)||"";k.disabled=!f||!canWrite;$("#fx-ko-tbc").disabled=!f||!canWrite}
+async function saveKo(v){if(!S.fx||!db)return;try{await db.doc("fixtures/"+S.fx).update({ko:v});msg("#fx-ko-msg",v?"Kick-off set to "+fmtKO(v):"Kick-off set to TBC","ok");setTimeout(()=>msg("#fx-ko-msg",""),3000)}catch(e){msg("#fx-ko-msg","Not saved: "+e.message,"bad")}}
+$("#fx-ko").addEventListener("change",e=>saveKo(e.target.value));
+$("#fx-ko-tbc").addEventListener("click",()=>{$("#fx-ko").value="";saveKo("")});
+$("#fx-pick").addEventListener("change",e=>{S.fx=e.target.value;store.set("cmd-fx",S.fx);renderKo();renderSheet();queueCards()});
 
 function slotSelect(value,onchange,id){const s=el("select",{id});s.append(el("option",{value:"",text:"Select player"}));
   for(const p of squadSorted())s.append(el("option",{value:p.id,text:displayName(p)+(p.photo?"":"  (no photo)")}));s.value=value||"";s.disabled=!canWrite;s.addEventListener("change",()=>onchange(s.value));return s}
