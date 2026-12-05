@@ -118,6 +118,7 @@ table.fx tr.past td{opacity:.55}
 /* Setup */
 .bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .bg-slot{display:grid;gap:6px}
+.bg-slot canvas.prev{width:100%;height:auto;display:block}
 .bg-slot .prev{aspect-ratio:1080/1350;border-radius:6px;border:1px solid var(--line);background:#2a0f17 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#d9c6c9;font-family:var(--cond);font-size:14px;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:8px}
 .how{max-width:68ch}
 .how li{margin-bottom:6px}
@@ -146,6 +147,7 @@ table.fx tr.past td{opacity:.55}
     <label class="ko-edit" for="fx-ko">Kick-off <input type="time" id="fx-ko" step="900"></label>
     <button class="link small" id="fx-ko-tbc" type="button">Set to TBC</button>
     <span class="msg" id="fx-ko-msg"></span>
+    <button class="link small" id="go-bgs" type="button">Change background photos</button>
     <span class="fx-chip" id="fx-status">No team picked</span>
   </div>
   <div class="mw-grid">
@@ -239,9 +241,10 @@ table.fx tr.past td{opacity:.55}
     <div style="display:grid;gap:6px"><span class="nm">Cobham RFC</span><span class="filebtn btn ghost small" data-editor><span>Upload badge</span><input type="file" id="badge-up" accept="image/png,image/jpeg,image/webp,image/svg+xml"></span></div>
   </div>
   <h2>Card backgrounds</h2>
-  <p class="muted small">1080 × 1350 pixels, PNG or JPG. Until you add one, the cards use the built-in maroon design.</p>
+  <p class="muted small">Upload any match photo and it goes behind the club frame: the colour wash, badge, season, league line and sponsor strip are added automatically. Landscape or portrait both work. Use the slider to move the photo up or down.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin:0 0 12px"><label class="small">Season <input type="text" id="set-season" style="width:90px"></label><label class="small">League line <input type="text" id="set-league" style="width:260px"></label></div>
   <div class="bgs" id="bgs"></div>
-  <label style="display:flex;gap:8px;align-items:center;margin:14px 0 10px"><input type="checkbox" id="bg-titles"> My backgrounds already have the titles on them</label>
+  <label style="display:flex;gap:8px;align-items:center;margin:14px 0 10px"><input type="checkbox" id="bg-titles"> My complete designs already have the titles on them</label>
   <label style="display:flex;gap:8px;align-items:center;margin:0 0 26px">Replacements on the bench <select id="bench-size"><option value="3">3 (1st XV)</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7 (2nd XV)</option><option value="8">8</option></select></label>
   <h2>How the week works</h2>
   <ol class="how">
@@ -321,18 +324,39 @@ function fitText(c,text,maxW,size,w){let s=size;c.font=font(w,s);while(c.measure
 function spacing(c,px){if("letterSpacing" in c)c.letterSpacing=px+"px"}
 function shadow(c,on){c.shadowColor=on?"rgba(10,4,24,0.65)":"transparent";c.shadowBlur=on?16:0;c.shadowOffsetY=on?2:0}
 function fxLine(fx){if(!fx)return"";const opp=(fx.opponent||"").toUpperCase();return(fx.home?"COBHAM V "+opp:opp+" V COBHAM")+"   ·   "+fmtDate(fx.date,{weekday:"short",day:"numeric",month:"short"}).toUpperCase()+(fx.ko?"   ·   KO "+fmtKO(fx.ko):"")}
+
+/* ---------- club frame: colour wash, badge, season, league line, sponsor strip ---------- */
+const STRIP_H=135,STRIP_Y=H-STRIP_H;
+let GRAIN=null;
+function grain(){if(GRAIN)return GRAIN;const g=document.createElement("canvas");g.width=W;g.height=H;const x=g.getContext("2d");const d=x.createImageData(W,H);
+  let s=12345;const rnd=()=>{s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff};
+  for(let i=0;i<d.data.length;i+=4){const v=rnd()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);GRAIN=g;return g}
+function radial(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba("+col+","+a+")");g.addColorStop(1,"rgba("+col+",0)");c.fillStyle=g;c.fillRect(0,0,W,H)}
+async function drawFramed(c,photo,focus){
+  c.save();c.fillStyle="#1a0f3a";c.fillRect(0,0,W,H);
+  if(photo){const s=Math.max(W/photo.width,STRIP_Y/photo.height);const iw=photo.width*s,ih=photo.height*s;
+    c.filter="grayscale(0.4) brightness(0.52) contrast(1.12)";c.drawImage(photo,(W-iw)/2,(STRIP_Y-ih)*(focus??0.4),iw,ih);c.filter="none"}
+  c.globalCompositeOperation="color";c.globalAlpha=0.5;
+  const g=c.createLinearGradient(0,0,W,STRIP_Y*0.55);g.addColorStop(0,"rgb(70,70,215)");g.addColorStop(0.55,"rgb(150,20,165)");g.addColorStop(1,"rgb(150,10,150)");c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.globalAlpha=1;c.globalCompositeOperation="source-over";
+  radial(c,0,H*0.38,700,"60,50,210",0.6);radial(c,W,0,760,"115,0,130",0.75);radial(c,0,STRIP_Y,820,"190,135,25",0.85);radial(c,W,STRIP_Y,720,"8,6,150",0.9);
+  c.globalCompositeOperation="overlay";c.globalAlpha=0.32;c.drawImage(grain(),0,0);c.globalAlpha=1;
+  c.globalCompositeOperation="screen";radial(c,118,118,230,"150,160,255",0.55);radial(c,118,110,60,"255,255,255",0.6);c.globalCompositeOperation="source-over";
+  const badge=await loadImg(S.settings.badge);if(badge){const s=Math.min(135/badge.width,197/badge.height);c.drawImage(badge,115-badge.width*s/2,22,badge.width*s,badge.height*s)}
+  c.textAlign="right";c.textBaseline="alphabetic";
+  c.fillStyle="rgba(235,190,225,0.30)";c.font=font(700,132);c.fillText(S.settings.season||"26/27",W-36,150);
+  c.fillStyle="#ffcf93";c.font=font(700,36);c.fillText(S.settings.league||"RFU Regional 2 South East",W-30,STRIP_Y-24);
+  const strip=await loadImg(S.settings.strip||"img/sponsors-strip.png");if(strip)c.drawImage(strip,0,STRIP_Y,W,STRIP_H);
+  c.restore();
+}
 async function drawBase(c,key,title,fx){
   const bgId=(S.settings.backgrounds||{})[key];const bg=await loadImg(bgId);
+  const complete=bg&&(S.settings.bgComplete||{})[key];
   c.save();
-  if(bg){const s=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s)}
-  else{
-    const g=c.createLinearGradient(0,0,W*0.4,H);g.addColorStop(0,"#4a1220");g.addColorStop(0.55,"#2a0b14");g.addColorStop(1,"#121528");c.fillStyle=g;c.fillRect(0,0,W,H);
-    c.globalAlpha=0.07;c.strokeStyle=GOLD;c.lineWidth=46;for(let i=-H;i<W+H;i+=150){c.beginPath();c.moveTo(i,H);c.lineTo(i+H*0.62,0);c.stroke()}c.globalAlpha=1;
-    c.fillStyle=GOLD;c.fillRect(0,H-14,W,14);
-    const badge=await loadImg(S.settings.badge);if(badge){const s=170/Math.max(badge.width,badge.height);c.drawImage(badge,46,36,badge.width*s,badge.height*s)}
-  }
+  if(complete){const s=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s)}
+  else await drawFramed(c,bg,((S.settings.bgFocus||{})[key]??40)/100);
   c.restore();
-  const titled=!S.settings.bgHasTitles||!bg;
+  const titled=!(S.settings.bgHasTitles&&complete);
   c.textAlign="center";c.textBaseline="alphabetic";
   if(titled&&title){shadow(c,true);c.fillStyle=CREAM;spacing(c,6);fitText(c,title.toUpperCase(),620,84,700);c.fillText(title.toUpperCase(),W/2,212);spacing(c,0);shadow(c,false)}
   if(fx){shadow(c,true);c.fillStyle=GOLD;spacing(c,2);const l=fxLine(fx);fitText(c,l,W-140,25,700);c.fillText(l,W/2,254);spacing(c,0);shadow(c,false)}
@@ -422,6 +446,7 @@ function renderFxPick(){const sel=$("#fx-pick");const l=fxList();sel.textContent
 function renderKo(){const f=S.fixtures[S.fx];const k=$("#fx-ko");if(document.activeElement!==k)k.value=(f&&f.ko)||"";k.disabled=!f||!canWrite;$("#fx-ko-tbc").disabled=!f||!canWrite}
 async function saveKo(v){if(!S.fx||!db)return;try{await db.doc("fixtures/"+S.fx).update({ko:v});msg("#fx-ko-msg",v?"Kick-off set to "+fmtKO(v):"Kick-off set to TBC","ok");setTimeout(()=>msg("#fx-ko-msg",""),3000)}catch(e){msg("#fx-ko-msg","Not saved: "+e.message,"bad")}}
 $("#fx-ko").addEventListener("change",e=>saveKo(e.target.value));
+$("#go-bgs").addEventListener("click",()=>{showView("setup");$("#bgs").scrollIntoView({block:"start"})});
 $("#fx-ko-tbc").addEventListener("click",()=>{$("#fx-ko").value="";saveKo("")});
 $("#fx-pick").addEventListener("change",e=>{S.fx=e.target.value;store.set("cmd-fx",S.fx);renderKo();renderSheet();queueCards()});
 
@@ -554,17 +579,26 @@ function renderClubs(){const box=$("#clubs");box.textContent="";
 /* ---------- Setup ---------- */
 function renderSetup(){const bp=$("#badge-prev");bp.textContent="";if(S.settings.badge)bp.append(el("img",{src:src(S.settings.badge),alt:"Cobham badge"}));
   const box=$("#bgs");box.textContent="";const bgs=S.settings.backgrounds||{};
-  for(const k of CARDS){const prev=el("div",{class:"prev",text:bgs[k.k]?"":"Built-in design"});if(bgs[k.k])prev.style.backgroundImage="url("+src(bgs[k.k])+")";
-    const slot=el("div",{class:"bg-slot"},el("h3",{text:k.t}),prev);
-    if(canUpload){const inp=el("input",{type:"file",accept:"image/png,image/jpeg,image/webp","aria-label":"Background for "+k.t});
-      inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;try{notice("Uploading background…");const r=await upload(f,1080);await setSettings({backgrounds:{...(S.settings.backgrounds||{}),[k.k]:r.id}});notice("")}catch(e){notice("Upload failed: "+e.message)}});
-      const row=el("div",{class:"acts",style:"display:flex;gap:8px;flex-wrap:wrap"},el("span",{class:"filebtn btn ghost small"},el("span",{text:bgs[k.k]?"Replace":"Upload"}),inp));
-      if(bgs[k.k])row.append(el("button",{class:"link small",text:"Use built-in",onclick:()=>{const b={...bgs};delete b[k.k];setSettings({backgrounds:b})}}));slot.append(row)}
+  const comp=S.settings.bgComplete||{},foc=S.settings.bgFocus||{};
+  for(const k of CARDS){const has=!!bgs[k.k],isComp=has&&comp[k.k];
+    const prev=el("canvas",{class:"prev",width:W,height:H,"aria-label":"Preview of the "+k.t+" background"});
+    (async()=>{const c=prev.getContext("2d");const bg=await loadImg(bgs[k.k]);if(isComp&&bg){const s=Math.max(W/bg.width,H/bg.height);c.drawImage(bg,(W-bg.width*s)/2,(H-bg.height*s)/2,bg.width*s,bg.height*s)}else await drawFramed(c,bg,(foc[k.k]??40)/100)})();
+    const kind=el("p",{class:"muted small",style:"margin:0",text:isComp?"Complete design (your own file, used as it is)":has?"Your photo behind the club frame":"Club frame, no photo yet"});
+    const slot=el("div",{class:"bg-slot"},el("h3",{text:k.t}),prev,kind);
+    if(has&&!isComp){const r=el("input",{type:"range",min:"0",max:"100",step:"5",value:String(foc[k.k]??40),id:"focus-"+k.k,"aria-label":"Move the photo up or down"});r.disabled=!canWrite;
+      r.addEventListener("change",()=>setSettings({bgFocus:{...(S.settings.bgFocus||{}),[k.k]:+r.value}}));
+      slot.append(el("label",{class:"small muted",style:"display:grid;gap:2px"},el("span",{text:"Photo position: top to bottom"}),r))}
+    if(canUpload){const inp=el("input",{type:"file",accept:"image/png,image/jpeg,image/webp","aria-label":"Photo for "+k.t});
+      inp.addEventListener("change",async()=>{const f=inp.files[0];if(!f)return;try{notice("Uploading photo…");const r=await upload(f,2000);await setSettings({backgrounds:{...(S.settings.backgrounds||{}),[k.k]:r.id},bgComplete:{...(S.settings.bgComplete||{}),[k.k]:false}});notice("")}catch(e){notice("Upload failed: "+e.message)}});
+      const row=el("div",{class:"acts",style:"display:flex;gap:8px;flex-wrap:wrap"},el("span",{class:"filebtn btn ghost small"},el("span",{text:has?"Change photo":"Upload photo"}),inp));
+      if(has)row.append(el("button",{class:"link small",text:"Remove photo",onclick:()=>{const b={...bgs};delete b[k.k];setSettings({backgrounds:b})}}));slot.append(row)}
     box.append(slot)}
-  $("#bg-titles").checked=!!S.settings.bgHasTitles;$("#bench-size").value=String(benchSize());$("#bench-size").disabled=!canWrite;$("#bg-titles").disabled=!canWrite;
+  $("#set-season").value=S.settings.season||"26/27";$("#set-league").value=S.settings.league||"RFU Regional 2 South East";$("#set-season").disabled=$("#set-league").disabled=!canWrite;$("#bg-titles").checked=!!S.settings.bgHasTitles;$("#bench-size").value=String(benchSize());$("#bench-size").disabled=!canWrite;$("#bg-titles").disabled=!canWrite;
   document.querySelectorAll("[data-editor]").forEach(e=>e.hidden=!canUpload)}
 async function setSettings(patch){S.settings={...S.settings,...patch};renderSetup();queueCards();if(db)await db.doc("settings/main").set(S.settings).catch(e=>notice(e.message))}
 $("#bg-titles").addEventListener("change",e=>setSettings({bgHasTitles:e.target.checked}));
+$("#set-season").addEventListener("change",e=>setSettings({season:e.target.value.trim()||"26/27"}));
+$("#set-league").addEventListener("change",e=>setSettings({league:e.target.value.trim()||"RFU Regional 2 South East"}));
 $("#bench-size").addEventListener("change",e=>{setSettings({subsCount:+e.target.value});renderSheet()});
 $("#badge-up").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{notice("Uploading badge…");const r=f.type==="image/svg+xml"?{id:(await assets.upload(f)).id}:await upload(f,800);await setSettings({badge:r.id});notice("")}catch(err){notice("Upload failed: "+err.message)}});
 

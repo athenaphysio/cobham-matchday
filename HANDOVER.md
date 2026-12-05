@@ -16,7 +16,10 @@ Instagram carousel: Match day, Forwards, Backs, Replacements and staff.
   - settings.main: badge, backgrounds per card, `subsCount` (3 for 1st XV, 7 for 2nd XV)
 - `img/photos/`: named headshots. `img/unnamed/`: cut-outs waiting for a name.
 - `img/logos/`: opposition badges (dark lettering badges sit on white rounded tiles).
-- `img/bg/`: card backgrounds. bg-1 for Match day and Forwards, bg-2 Backs, bg-3 Replacements.
+- `img/bg/`: David's three complete designs (bg-1 Match day and Forwards, bg-2 Backs, bg-3 Replacements), flagged in `settings.main.bgComplete` so they are used as they are.
+- Club frame (`drawFramed` in index.html): any uploaded photo goes behind a fixed frame of colour wash, grain, badge, season (`settings.season`), league line (`settings.league`) and the sponsor strip `img/sponsors-strip.png` (cut from David's backgrounds, 1080 x 135, bottom of the card). New sponsors: replace that file.
+- Photo position per card: `settings.bgFocus` (0 top to 100 bottom, default 40).
+- Kick-off can be changed on the Match week screen (box beside the fixture picker) or the Fixtures tab.
 - Volunteer edits made on the site are saved only in their browser. The Setup tab has
   "Copy changes to send to David", which produces JSON to merge into `data/site.json`.
 

@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "updated": "2026-10-15",
  "squad": {
   "p-a-blackwood": {
@@ -705,7 +705,16 @@
     "subs": "img/bg/bg-3.jpg"
    },
    "bgHasTitles": false,
-   "subsCount": 3
+   "subsCount": 3,
+   "bgComplete": {
+    "details": true,
+    "forwards": true,
+    "backs": true,
+    "subs": true
+   },
+   "strip": "img/sponsors-strip.png",
+   "season": "26/27",
+   "league": "RFU Regional 2 South East"
   }
  },
  "teamsheets": {}
