@@ -1,6 +1,6 @@
 {
  "version": 4,
- "updated": "2026-10-15",
+ "updated": "2026-12-07",
  "squad": {
   "p-a-blackwood": {
    "added": "2026-10-15",
@@ -150,6 +150,14 @@
    "added": "2026-10-15",
    "name": "J.BOND",
    "photo": "",
+   "role": "player"
+  },
+  "p-j-garner": {
+   "added": "2026-12-07",
+   "first": "JACKSON",
+   "last": "GARNER",
+   "name": "JACKSON GARNER",
+   "photo": "img/photos/GARNER.png",
    "role": "player"
   },
   "p-j-mcquade": {
