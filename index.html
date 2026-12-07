@@ -547,7 +547,8 @@ function renderInbox(){const items=Object.entries(S.inbox);$("#inbox-wrap").hidd
     for(const p of squadSorted())sel.append(el("option",{value:p.id,text:displayName(p)+(p.photo?" (has photo)":"")}));
     const go=el("button",{class:"btn small",text:"Assign"});go.disabled=!canWrite;
     go.addEventListener("click",async()=>{if(!sel.value)return;try{await db.doc("squad/"+sel.value).update({photo:it.photo,needsCutout:false});await db.doc("inbox/"+id).delete()}catch(e){notice("Couldn't assign: "+e.message)}});
-    box.append(el("div",{class:"person"},photoEl({photo:it.photo,name:"Photo "+(it.n||"")}),el("div",{class:"body"},el("span",{class:"muted small",text:"Photo "+(it.n||"")}),sel,el("div",{class:"acts"},go))))}}
+    const rmI=el("button",{class:"link small",text:"Remove"});rmI.disabled=!canWrite;rmI.addEventListener("click",async()=>{if(!rmI.dataset.armed){rmI.dataset.armed="1";rmI.textContent="Confirm remove";setTimeout(()=>{delete rmI.dataset.armed;rmI.textContent="Remove"},3500);return}try{await db.doc("inbox/"+id).delete()}catch(e){notice("Couldn't remove: "+e.message)}});
+    box.append(el("div",{class:"person"},photoEl({photo:it.photo,name:"Photo "+(it.n||"")}),el("div",{class:"body"},el("span",{class:"muted small",text:"Photo "+(it.n||"")}),sel,el("div",{class:"acts"},go,rmI))))}}
 $("#add-go").addEventListener("click",async()=>{const names=$("#add-names").value.split(/\n+/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;const role=$("#add-role").value;let n=0,skip=[];
   for(const nm of names){if(squadSorted().some(p=>norm(p.name)===norm(nm)||norm(personNames(p).join(""))===norm(nm))){skip.push(nm.toUpperCase());continue}try{await addPerson(nm,role);n++}catch(e){msg("#add-msg","Stopped: "+e.message,"bad");return}}
   $("#add-names").value="";msg("#add-msg","Added "+n+(skip.length?". Already in the squad: "+skip.join(", "):""),"ok");renderSquad()});
