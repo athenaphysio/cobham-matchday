@@ -26,6 +26,14 @@
    "photo": "",
    "role": "player"
   },
+  "p-b-davison": {
+   "added": "2026-12-07",
+   "first": "BILLY",
+   "last": "DAVISON",
+   "name": "BILLY DAVISON",
+   "photo": "img/photos/DAVISON.png",
+   "role": "player"
+  },
   "p-b-harker": {
    "added": "2026-10-15",
    "name": "B.HARKER",
@@ -212,6 +220,14 @@
    "added": "2026-10-15",
    "name": "M.LOVELL",
    "photo": "",
+   "role": "player"
+  },
+  "p-m-watson": {
+   "added": "2026-12-07",
+   "first": "MARCUS",
+   "last": "WATSON",
+   "name": "MARCUS WATSON",
+   "photo": "img/photos/WATSON.png",
    "role": "player"
   },
   "p-n-draper": {
