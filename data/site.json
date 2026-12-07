@@ -31,7 +31,7 @@
    "first": "BILLY",
    "last": "DAVISON",
    "name": "BILLY DAVISON",
-   "photo": "img/photos/DAVISON.png",
+   "photo": "",
    "role": "player"
   },
   "p-b-harker": {
@@ -227,7 +227,7 @@
    "first": "MARCUS",
    "last": "WATSON",
    "name": "MARCUS WATSON",
-   "photo": "img/photos/WATSON.png",
+   "photo": "",
    "role": "player"
   },
   "p-n-draper": {
@@ -750,6 +750,11 @@
    "photo": "img/unnamed/photo-37.png",
    "n": 37,
    "from": "IMG_3202"
+  },
+  "photo-38": {
+   "photo": "img/unnamed/photo-38.png",
+   "n": 38,
+   "from": "IMG_3173"
   }
  },
  "settings": {
