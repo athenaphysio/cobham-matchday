@@ -8,6 +8,14 @@
    "photo": "",
    "role": "player"
   },
+  "p-a-darroch-warren": {
+   "added": "2026-12-07",
+   "first": "ANGUS",
+   "last": "DARROCH-WARREN",
+   "name": "ANGUS DARROCH-WARREN",
+   "photo": "",
+   "role": "coach"
+  },
   "p-a-murphy": {
    "added": "2026-10-15",
    "name": "A.MURPHY",
@@ -760,6 +768,11 @@
    "photo": "img/unnamed/photo-39.png",
    "n": 39,
    "from": "IMG_3166"
+  },
+  "photo-40": {
+   "photo": "img/unnamed/photo-40.png",
+   "n": 40,
+   "from": "IMG_3160"
   }
  },
  "settings": {
